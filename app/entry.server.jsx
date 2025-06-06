@@ -1,9 +1,20 @@
+import { addDocumentResponseHeaders, registerWebhooks } from "./shopify.server";
+import { orderCreateWebhook } from "../server/webhooks.server";
+
 import { PassThrough } from "stream";
 import { renderToPipeableStream } from "react-dom/server";
 import { RemixServer } from "@remix-run/react";
 import { createReadableStreamFromReadable } from "@remix-run/node";
 import { isbot } from "isbot";
-import { addDocumentResponseHeaders } from "./shopify.server";
+
+
+// Registruj webhookove odmah pri startu servera
+registerWebhooks([orderCreateWebhook]).then(() => {
+  console.log("✅ Webhookovi registrovani");
+}).catch((err) => {
+  console.error("❌ Greška pri registraciji webhookova:", err);
+});
+
 
 export const streamTimeout = 5000;
 

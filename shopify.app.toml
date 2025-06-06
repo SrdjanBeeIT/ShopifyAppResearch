@@ -3,7 +3,7 @@
 client_id = "46237526900c79b80cef02c94f8faae2"
 name = "srdjan-demo-app"
 handle = "srdjan-demo-app"
-application_url = "https://filling-capital-sentences-paste.trycloudflare.com"
+application_url = "https://plasma-charitable-lookup-since.trycloudflare.com"
 embedded = true
 
 [build]
@@ -27,9 +27,9 @@ scopes = "write_products"
 
 [auth]
 redirect_urls = [
-  "https://filling-capital-sentences-paste.trycloudflare.com/auth/callback",
-  "https://filling-capital-sentences-paste.trycloudflare.com/auth/shopify/callback",
-  "https://filling-capital-sentences-paste.trycloudflare.com/api/auth/callback"
+  "https://plasma-charitable-lookup-since.trycloudflare.com/auth/callback",
+  "https://plasma-charitable-lookup-since.trycloudflare.com/auth/shopify/callback",
+  "https://plasma-charitable-lookup-since.trycloudflare.com/api/auth/callback"
 ]
 
 [pos]
