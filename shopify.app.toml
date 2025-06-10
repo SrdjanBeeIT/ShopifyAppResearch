@@ -3,7 +3,7 @@
 client_id = "46237526900c79b80cef02c94f8faae2"
 name = "srdjan-demo-app"
 handle = "srdjan-demo-app"
-application_url = "https://filling-capital-sentences-paste.trycloudflare.com"
+application_url = "https://ministries-super-southern-preserve.trycloudflare.com"
 embedded = true
 
 [build]
@@ -23,13 +23,13 @@ api_version = "2025-04"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_products"
+scopes = "write_products,write_orders,read_orders"
 
 [auth]
 redirect_urls = [
-  "https://filling-capital-sentences-paste.trycloudflare.com/auth/callback",
-  "https://filling-capital-sentences-paste.trycloudflare.com/auth/shopify/callback",
-  "https://filling-capital-sentences-paste.trycloudflare.com/api/auth/callback"
+  "https://ministries-super-southern-preserve.trycloudflare.com/auth/callback",
+  "https://ministries-super-southern-preserve.trycloudflare.com/auth/shopify/callback",
+  "https://ministries-super-southern-preserve.trycloudflare.com/api/auth/callback"
 ]
 
 [pos]
