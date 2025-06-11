@@ -30,7 +30,7 @@ export const action = async ({ request }) => {
                     orderId: payload.name,
                     customer: payload.customer,
                     total: payload.current_subtotal_price,
-                    // line_items: payload.line_items,
+                    metafield: "Some Random TEXT for MetaField...",
                     paymentStatus: payload.financial_status, // ako su uključeni
                     fulfillmentStatus: payload.fulfillment_status,
                 }),
