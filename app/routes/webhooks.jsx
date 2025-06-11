@@ -21,33 +21,11 @@ export const action = async ({ request }) => {
     case "ORDERS_CREATE":
         console.log(`✅ Novi order kreiran za shop: ${shop}`);
 
-        // const rawBody = await request.text();
-        // const order = JSON.parse(rawBody);
-
-        // // ----------------
-
-        // console.log(`${'shop : '+shop}`);
-        // console.log(`${'topic : '+topic}`);
-        // console.log(`${'payload : '}`);
-        // console.log(payload);
-        // console.log(`${'request : '}`);
-        // console.log(request);
-
-        // 👇 Primer slanja na tvoj MockAPI
         try {
-            const mockApiResponse = await fetch("https://6841acacd48516d1d35c783f.mockapi.io/api/v1/orders", {
+            // 1. Pokušaj slanja ka MockAPI
+            const response = await fetch("https://6841acacd48516d1d35c783f.mockapi.io/api/v1/orders", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-
-            // "orderId": "orderId 21",
-            // "customer": "customer 21",
-            // "total": 21,
-            // "paymentStatus": "paymentStatus 21",
-            // "fulfillmentStatus": "fulfillmentStatus 21"
-
-
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                     orderId: payload.name,
                     customer: payload.customer,
@@ -58,19 +36,43 @@ export const action = async ({ request }) => {
                 }),
             });
 
-            if (!mockApiResponse.ok) {
-                throw new Error(`MockAPI HTTP ${mockApiResponse.status}`);
+            if (!response.ok) {
+            throw new Error(`HTTP status ${response.status}`);
             }
 
-            const result = await mockApiResponse.json();
-            console.log("✅ Order uspešno poslat na MockAPI:", result);
+            // 2. Ako je uspešno, upiši u SentOrder
+            await db.sentOrder.create({
+            data: {
+                shopifyOrderId: BigInt(payload.id), // BIG INTEGER
+                shop,
+            },
+            });
+
+            console.log("✅ Order poslat i upisan u SentOrder");
         } catch (err) {
-            console.error("❌ Greška pri slanju ordera na MockAPI:", err.message);
-            // (opciono) zapamti ga za retry u bazi
+            console.error("❌ Slanje na MockAPI nije uspelo:", err.message);
+
+            // 3. Ako je neuspešno, upiši u FailedOrder (ili ažuriraj ako već postoji)
+            await db.failedOrder.upsert({
+            where: { shopifyOrderId: BigInt(payload.id) },
+            update: {
+                reason: err.message,
+                payload,
+                shop,
+            },
+            create: {
+                shopifyOrderId: BigInt(payload.id), // BIG INTEGER
+                reason: err.message,
+                payload,
+                shop,
+            },
+            });
+
+            console.log("⚠️ Order sačuvan kao neuspešan");
         }
 
         break;
-
+        
     default:
       throw new Response("Unhandled webhook topic", { status: 404 });
   }
