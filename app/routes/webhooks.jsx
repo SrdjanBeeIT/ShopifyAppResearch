@@ -49,6 +49,19 @@ export const action = async ({ request }) => {
             });
 
             console.log("✅ Order poslat i upisan u SentOrder");
+
+
+            const allFailedOrders = await db.failedOrder.findMany({
+            where: { shop },
+                orderBy: { id: "desc" }, // najnoviji prvi
+            });
+
+            console.log(`📦 Ukupno NEuspešno poslatih porudžbina za shop "${shop}": ${allFailedOrders.length}`);
+            allFailedOrders.forEach(order => {
+                console.log(`➡️ Order [${order.id}]: ${order.shopifyOrderId}`);
+            });
+
+
         } catch (err) {
             console.error("❌ Slanje na MockAPI nije uspelo:", err.message);
 
