@@ -1,33 +1,4 @@
 
-{% assign all_tags = collection.all_tags %}
-
-{% if all_tags.size > 0 %}
-  <div class="filter-tags-select">
-    <label for="tag-filter">Filtriraj po tagu:</label>
-    <select id="tag-filter">
-      <option value="">-- Izaberi tag --</option>
-      {% for tag in all_tags %}
-        <option value="{{ collection.url }}/{{ tag | handleize }}"
-          {% if current_tags contains tag %}selected{% endif %}>
-          {{ tag }}
-        </option>
-      {% endfor %}
-    </select>
-  </div>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const select = document.getElementById('tag-filter');
-      select.addEventListener('change', function() {
-        const url = this.value;
-        if (url) {
-          window.location.href = url;
-        }
-      });
-    });
-  </script>
-{% endif %}
-
 {% liquid
   # Onboarding: When no products are available, we show placeholder items
   assign products = ''

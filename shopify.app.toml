@@ -3,7 +3,7 @@
 client_id = "46237526900c79b80cef02c94f8faae2"
 name = "srdjan-demo-app"
 handle = "srdjan-demo-app"
-application_url = "https://paso-personals-mechanisms-shipments.trycloudflare.com"
+application_url = "https://providers-scanned-arena-accepts.trycloudflare.com"
 embedded = true
 
 [build]
@@ -27,9 +27,9 @@ scopes = "write_products,write_orders,read_orders"
 
 [auth]
 redirect_urls = [
-  "https://paso-personals-mechanisms-shipments.trycloudflare.com/auth/callback",
-  "https://paso-personals-mechanisms-shipments.trycloudflare.com/auth/shopify/callback",
-  "https://paso-personals-mechanisms-shipments.trycloudflare.com/api/auth/callback"
+  "https://providers-scanned-arena-accepts.trycloudflare.com/auth/callback",
+  "https://providers-scanned-arena-accepts.trycloudflare.com/auth/shopify/callback",
+  "https://providers-scanned-arena-accepts.trycloudflare.com/api/auth/callback"
 ]
 
 [pos]
