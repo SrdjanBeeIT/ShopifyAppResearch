@@ -1,4 +1,3 @@
-
 {% schema %}
 {
   "name": "Leasing Calculator",
@@ -7,6 +6,25 @@
 }
 {% endschema %}
 
-<div style="padding: 1rem; background-color: #f9f9f9; border: 1px solid #ccc;">
-  <strong>Ovo je leasing kalkulator placeholder</strong>
+<div data-product-price="{{ product.price | divided_by: 100.0 }}" style="padding:1rem; border:1px solid #ccc;">
+  <h3>Leasing Kalkulator</h3>
+
+  <label>
+    Učešće (€):
+    <input type="range" id="leasing-deposit" min="0" max="{{ product.price | divided_by: 100.0 | times: 0.5 }}" step="100" value="1000">
+  </label><br>
+
+  <label>
+    Preostalo za kraj (€):
+    <input type="range" id="leasing-remaining" min="0" max="{{ product.price | divided_by: 100.0 | times: 0.5 }}" step="100" value="1000">
+  </label><br>
+
+  <label>
+    Broj meseci:
+    <input type="range" id="leasing-months" min="6" max="60" step="1" value="24">
+  </label><br>
+
+  <p id="leasing-rate">Rate: </p>
 </div>
+
+<script src="{{ 'leasing-calculator.js' | asset_url }}" defer></script>
