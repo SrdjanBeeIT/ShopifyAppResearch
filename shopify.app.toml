@@ -1,14 +1,13 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "46237526900c79b80cef02c94f8faae2"
+client_id = "fa0d66ab3c4a0f1298269f419cffaecc"
 name = "srdjan-demo-app"
-handle = "srdjan-demo-app"
-application_url = "https://filling-capital-sentences-paste.trycloudflare.com"
+handle = "srdjan-demo-app-3"
+application_url = "https://example.com/"
 embedded = true
 
 [build]
 include_config_on_deploy = true
-automatically_update_urls_on_dev = true
 
 [webhooks]
 api_version = "2025-04"
@@ -26,11 +25,7 @@ api_version = "2025-04"
 scopes = "write_products"
 
 [auth]
-redirect_urls = [
-  "https://filling-capital-sentences-paste.trycloudflare.com/auth/callback",
-  "https://filling-capital-sentences-paste.trycloudflare.com/auth/shopify/callback",
-  "https://filling-capital-sentences-paste.trycloudflare.com/api/auth/callback"
-]
+redirect_urls = [ "https://example.com/api/auth" ]
 
 [pos]
 embedded = false
