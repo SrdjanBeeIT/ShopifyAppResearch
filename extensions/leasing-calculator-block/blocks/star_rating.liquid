@@ -9,22 +9,79 @@
 <div data-product-price="{{ product.price | divided_by: 100.0 }}" style="padding:1rem; border:1px solid #ccc;">
   <h3>Leasing Kalkulator</h3>
 
-  <label>
-    Učešće (€):
-    <input type="range" id="leasing-deposit" min="0" max="{{ product.price | divided_by: 100.0 | times: 0.5 }}" step="100" value="1000">
-  </label><br>
+  <!-- Deposit -->
+  <div class="slider-wrapper">
+    <label for="leasing-deposit"><strong>Učešće (€):</strong></label>
+    <div class="slider-container">
+      <input
+        type="range"
+        id="leasing-deposit"
+        min="0"
+        max="{{ product.price | divided_by: 100.0 | times: 0.5 }}"
+        step="100"
+        value="1000"
+      >
+      <div class="slider-bubble" id="deposit-bubble">1000€</div>
+    </div>
+  </div>
 
-  <label>
-    Preostalo za kraj (€):
-    <input type="range" id="leasing-remaining" min="0" max="{{ product.price | divided_by: 100.0 | times: 0.5 }}" step="100" value="1000">
-  </label><br>
+  <!-- Remaining -->
+  <div class="slider-wrapper">
+    <label for="leasing-remaining"><strong>Preostalo za kraj (€):</strong></label>
+    <div class="slider-container">
+      <input
+        type="range"
+        id="leasing-remaining"
+        min="0"
+        max="{{ product.price | divided_by: 100.0 | times: 0.5 }}"
+        step="100"
+        value="1000"
+      >
+      <div class="slider-bubble" id="remaining-bubble">1000€</div>
+    </div>
+  </div>
 
-  <label>
-    Broj meseci:
-    <input type="range" id="leasing-months" min="6" max="60" step="1" value="24">
-  </label><br>
+  <!-- Months -->
+  <div class="slider-wrapper">
+    <label for="leasing-months"><strong>Broj meseci:</strong></label>
+    <div class="slider-container">
+      <input
+        type="range"
+        id="leasing-months"
+        min="6"
+        max="60"
+        step="1"
+        value="24"
+      >
+      <div class="slider-bubble" id="months-bubble">24 meseci</div>
+    </div>
+  </div>
 
-  <p id="leasing-rate">Rate: </p>
+  <p id="leasing-rate" style="font-weight:bold; font-size:1.2rem; margin-top:1rem;">Rate: </p>
 </div>
 
 <script src="{{ 'leasing-calculator.js' | asset_url }}" defer></script>
+
+<style>
+.slider-container {
+  position: relative;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.slider-container input[type=range] {
+  width: 100%;
+}
+
+.slider-bubble {
+  position: absolute;
+  top: -35px;
+  background-color: #000;
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+</style>
