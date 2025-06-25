@@ -1,3 +1,2 @@
-name = "leasing-calculator-block"
-type = "theme"
-
+name = "Leasing Calculator Block"
+type = "theme_app_extension"

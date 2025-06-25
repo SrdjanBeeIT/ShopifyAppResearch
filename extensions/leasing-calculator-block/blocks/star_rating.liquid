@@ -2,22 +2,56 @@
 {
   "name": "Leasing Calculator",
   "target": "section",
-  "settings": []
+  "settings": [
+    {
+      "type": "number",
+      "id": "interest_rate",
+      "label": "Kamata ( % )",
+      "default": 8
+    },
+    {
+      "type": "number",
+      "id": "max_deposit_percent",
+      "label": "Max učešće (% od cene)",
+      "default": 50
+    },
+    {
+      "type": "number",
+      "id": "max_remaining_percent",
+      "label": "Max remaining (% od cene)",
+      "default": 50
+    },
+    {
+      "type": "number",
+      "id": "max_months",
+      "label": "Max broj meseci",
+      "default": 60
+    }
+  ]
 }
 {% endschema %}
 
+
+
 <div data-product-price="{{ product.price | divided_by: 100.0 }}" style="padding:1rem; border:1px solid #ccc;">
+
   <h3>Leasing Kalkulator</h3>
 
+  <!-- Hidden data for JS -->
+  <div
+    id="leasing-data"
+    data-interest="{{ block.settings.interest_rate }}"
+  ></div>
+
   <!-- Deposit -->
-  <div class="slider-wrapper">
+  <div class="slider-wrapper" style="margin-bottom: 1.5rem;">
     <label for="leasing-deposit"><strong>Učešće (€):</strong></label>
     <div class="slider-container">
       <input
         type="range"
         id="leasing-deposit"
         min="0"
-        max="{{ product.price | divided_by: 100.0 | times: 0.5 }}"
+        max="{{ product.price | divided_by: 100.0 | times: block.settings.max_deposit_percent | divided_by: 100 }}"
         step="100"
         value="1000"
       >
@@ -26,14 +60,14 @@
   </div>
 
   <!-- Remaining -->
-  <div class="slider-wrapper">
+  <div class="slider-wrapper" style="margin-bottom: 1.5rem;">
     <label for="leasing-remaining"><strong>Preostalo za kraj (€):</strong></label>
     <div class="slider-container">
       <input
         type="range"
         id="leasing-remaining"
         min="0"
-        max="{{ product.price | divided_by: 100.0 | times: 0.5 }}"
+        max="{{ product.price | divided_by: 100.0 | times: block.settings.max_remaining_percent | divided_by: 100 }}"
         step="100"
         value="1000"
       >
@@ -42,14 +76,14 @@
   </div>
 
   <!-- Months -->
-  <div class="slider-wrapper">
+  <div class="slider-wrapper" style="margin-bottom: 1.5rem;">
     <label for="leasing-months"><strong>Broj meseci:</strong></label>
     <div class="slider-container">
       <input
         type="range"
         id="leasing-months"
         min="6"
-        max="60"
+        max="{{ block.settings.max_months }}"
         step="1"
         value="24"
       >
@@ -57,11 +91,15 @@
     </div>
   </div>
 
-  <p id="leasing-rate" style="font-weight:bold; font-size:1.2rem; margin-top:1rem;">Rate: </p>
+  <!-- Result -->
+  <p id="leasing-rate" style="font-weight:bold; font-size:1.2rem;">Rate: </p>
+
 </div>
 
+<!-- Učitavanje JS fajla -->
 <script src="{{ 'leasing-calculator.js' | asset_url }}" defer></script>
 
+<!-- Lokalni stilovi za slidere -->
 <style>
 .slider-container {
   position: relative;
@@ -85,3 +123,4 @@
   transform: translateX(-50%);
 }
 </style>
+
