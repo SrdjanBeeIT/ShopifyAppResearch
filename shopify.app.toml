@@ -3,11 +3,12 @@
 client_id = "fa0d66ab3c4a0f1298269f419cffaecc"
 name = "srdjan-demo-app"
 handle = "srdjan-demo-app-3"
-application_url = "https://example.com/"
+application_url = "https://pal-take-e-retailer.trycloudflare.com"
 embedded = true
 
 [build]
 include_config_on_deploy = true
+automatically_update_urls_on_dev = true
 
 [webhooks]
 api_version = "2025-04"
@@ -25,7 +26,11 @@ api_version = "2025-04"
 scopes = "write_products"
 
 [auth]
-redirect_urls = [ "https://example.com/api/auth" ]
+redirect_urls = [
+  "https://pal-take-e-retailer.trycloudflare.com/auth/callback",
+  "https://pal-take-e-retailer.trycloudflare.com/auth/shopify/callback",
+  "https://pal-take-e-retailer.trycloudflare.com/api/auth/callback"
+]
 
 [pos]
 embedded = false
