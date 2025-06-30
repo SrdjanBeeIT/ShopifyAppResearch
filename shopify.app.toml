@@ -1,9 +1,9 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "46237526900c79b80cef02c94f8faae2"
-name = "srdjan-demo-app"
-handle = "srdjan-demo-app"
-application_url = "https://filling-capital-sentences-paste.trycloudflare.com"
+client_id = "23ec75b1bbf0217f24bcacba37897c0d"
+name = "shops-google-maps-srx"
+handle = "shops-google-maps-srx"
+application_url = "https://representing-organizer-tracking-trends.trycloudflare.com"
 embedded = true
 
 [build]
@@ -27,9 +27,9 @@ scopes = "write_products"
 
 [auth]
 redirect_urls = [
-  "https://filling-capital-sentences-paste.trycloudflare.com/auth/callback",
-  "https://filling-capital-sentences-paste.trycloudflare.com/auth/shopify/callback",
-  "https://filling-capital-sentences-paste.trycloudflare.com/api/auth/callback"
+  "https://representing-organizer-tracking-trends.trycloudflare.com/auth/callback",
+  "https://representing-organizer-tracking-trends.trycloudflare.com/auth/shopify/callback",
+  "https://representing-organizer-tracking-trends.trycloudflare.com/api/auth/callback"
 ]
 
 [pos]

@@ -1,5 +1,5 @@
 {
-  "name": "srdjan-demo-app",
+  "name": "shops-google-maps-srx",
   "private": true,
   "scripts": {
     "build": "remix vite:build",
