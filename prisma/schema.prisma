@@ -30,3 +30,13 @@ model Session {
   collaborator  Boolean?  @default(false)
   emailVerified Boolean?  @default(false)
 }
+
+model Store {
+  id        Int     @id @default(autoincrement())
+  name      String
+  address   String
+  latitude  Float
+  longitude Float
+  city      String?
+  country   String?
+}
