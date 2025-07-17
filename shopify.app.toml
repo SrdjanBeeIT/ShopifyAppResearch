@@ -3,7 +3,7 @@
 client_id = "46237526900c79b80cef02c94f8faae2"
 name = "srdjan-demo-app"
 handle = "srdjan-demo-app"
-application_url = "https://freeware-thai-gpl-owen.trycloudflare.com"
+application_url = "https://necklace-arab-associated-portal.trycloudflare.com"
 embedded = true
 
 [build]
@@ -27,9 +27,9 @@ scopes = "write_products"
 
 [auth]
 redirect_urls = [
-  "https://freeware-thai-gpl-owen.trycloudflare.com/auth/callback",
-  "https://freeware-thai-gpl-owen.trycloudflare.com/auth/shopify/callback",
-  "https://freeware-thai-gpl-owen.trycloudflare.com/api/auth/callback"
+  "https://necklace-arab-associated-portal.trycloudflare.com/auth/callback",
+  "https://necklace-arab-associated-portal.trycloudflare.com/auth/shopify/callback",
+  "https://necklace-arab-associated-portal.trycloudflare.com/api/auth/callback"
 ]
 
 [pos]
