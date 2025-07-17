@@ -1,0 +1,41 @@
+{% schema %}
+{
+  "name": "Store Locations",
+  "tag": "section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Store Locations"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="page-width">
+  <h2 class="h2 center mb-4">Naše prodavnice</h2>
+  <div id="store-map" style="height: 600px; width: 100%;"></div>
+</div>
+
+<!-- Leaflet CSS/JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    fetch("https://srdjanbeeit.myshopify.com/api/stores")
+      .then(response => response.json())
+      .then(stores => {
+        const map = L.map('store-map').setView([44.7866, 20.4489], 7);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>'
+        }).addTo(map);
+
+        stores.forEach(store => {
+          const marker = L.marker([store.latitude, store.longitude]).addTo(map);
+          marker.bindPopup(`<strong>${store.name}</strong><br>${store.address}, ${store.city}`);
+        });
+      });
+  });
+</script>
