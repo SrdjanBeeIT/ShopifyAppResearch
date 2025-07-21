@@ -1,148 +1,127 @@
+{% comment %}
+  page-stores.liquid - Filtriranje lokacija sa dinamičkim prikazom
+{% endcomment %}
+
 <!-- Leaflet CSS -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-<div class="page-width">
-  <h2 class="h2 mb-4">Naše prodavnice</h2>
+<style>
+  #map { 
+    height: 500px; 
+    width: 80%;
+    display: block;
+    margin: auto auto;
+    border-radius: 8px;
+  }
+  .location-search {
+    padding: 12px;
+    width: 100%;
+    max-width: 500px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+  }
+  #filtered-locations {
+    margin-top: 20px;
+  }
+  .location-card {
+    padding: 15px;
+    margin: 10px 0;
+    background: #f9f9f9;
+    border-radius: 8px;
+    border-left: 8px solid #98da78;
+  }
+  .no-results {
+    color: #666;
+    font-style: italic;
+  }
+</style>
 
-  <!-- Search i Dropdown -->
-  <div style="display: flex; gap: 10px; margin-bottom: 20px;">
-    <input type="text" id="searchInput" placeholder="Pretraga po nazivu prodavnice..." style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" />
-    <select id="citySelect" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
-      <option value="">-- Filtriraj po gradu --</option>
-    </select>
-  </div>
+<!-- Search Box -->
+<input 
+  type="text" 
+  id="location-search" 
+  class="location-search" 
+  placeholder="Pretraži lokacije (npr. 'Beograd' ili 'Knez Mihailova')"
+>
 
-  <!-- Mapa -->
-  <div id="map" style="width: 100%; height: 500px; margin-bottom: 30px;"></div>
+<!-- Mapa -->
+<div id="map"></div>
 
-  <!-- Lista prodavnica -->
-  <div id="shopList"></div>
-</div>
+<!-- Filtrirane lokacije (prikazuje se samo ono što se traži) -->
+<div id="filtered-locations"></div>
 
 <!-- Leaflet JS -->
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-  document.addEventListener("DOMContentLoaded", async function () {
-    const map = L.map('map').setView([44.7866, 20.4489], 7);
+  // Podaci iz Metafielda
+  const allLocations = [
+    {% assign locations = shop.metafields.custom.store_locations.value %}
+    {% for location in locations %}
+      {
+        name: "{{ location.name | escape }}",
+        address: "{{ location.address | escape }}",
+        city: "{{ location.city | escape }}",
+        lat: {{ location.lat }},
+        lng: {{ location.lng }}
+      },
+    {% endfor %}
+  ];
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-
-    const response = await fetch("https://6841acacd48516d1d35c783f.mockapi.io/api/v1/Shops");
-    const shops = await response.json();
-
+  // Inicijalizacija
+  document.addEventListener('DOMContentLoaded', () => {
+    const map = L.map('map').setView([44.8, 20.5], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    const locationList = document.getElementById('filtered-locations');
     let markers = [];
-    const shopList = document.getElementById("shopList");
-    const citySelect = document.getElementById("citySelect");
-    const searchInput = document.getElementById("searchInput");
 
-    function clearMarkers() {
-      markers.forEach(m => map.removeLayer(m));
+    // Funkcija za prikaz lokacija
+    function displayLocations(locationsToShow) {
+      // Reset mape
+      markers.forEach(marker => map.removeLayer(marker));
       markers = [];
-    }
 
-    // Funkcija za render liste i markera
-    function renderShops(filteredShops) {
-      clearMarkers();
-      shopList.innerHTML = '';
-
-      if (filteredShops.length === 0) {
-        shopList.innerHTML = '<p>Nema prodavnica za prikaz.</p>';
-        map.setView([44.7866, 20.4489], 7);
+      // Ažuriraj listu
+      if (locationsToShow.length === 0) {
+        locationList.innerHTML = '<p class="no-results">Nema rezultata pretrage.</p>';
         return;
       }
 
-      filteredShops.forEach(shop => {
-        const marker = L.marker([shop.lat, shop.lng]).addTo(map);
-        marker.bindPopup(`<strong>${shop.shopName}</strong><br>${shop.address}, ${shop.city}`);
-        marker.shop = shop;
+      locationList.innerHTML = locationsToShow.map(loc => `
+        <div class="location-card">
+          <h3>${loc.name}</h3>
+          <p>${loc.address}, ${loc.city}</p>
+        </div>
+      `).join('');
+
+      // Dodaj markere na mapu
+      locationsToShow.forEach(loc => {
+        const marker = L.marker([loc.lat, loc.lng])
+          .bindPopup(`<b>${loc.name}</b><br>${loc.address}`)
+          .addTo(map);
         markers.push(marker);
-        renderShopItem(shop, marker);
       });
 
-      if (filteredShops.length === 1) {
-        map.setView([filteredShops[0].lat, filteredShops[0].lng], 13);
-      } else {
+      // Podesi zoom
+      if (locationsToShow.length > 0) {
         const group = new L.featureGroup(markers);
-        map.fitBounds(group.getBounds().pad(0.2));
+        map.fitBounds(group.getBounds().pad(0.03));
       }
     }
 
-    // Render pojedinačne prodavnice u listi
-    function renderShopItem(shop, marker) {
-      const div = document.createElement("div");
-      div.className = "shop-list-item";
-      div.style = `
-        display: flex;
-        width: 300px;
-        align-items: center;
-        gap: 10px;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 8px;
-        margin-bottom: 10px;
-        cursor: pointer;
-        transition: background 0.2s;
-      `;
-
-      div.innerHTML = `
-        <img src="${shop.avatar}" alt="${shop.shopName}" width="30" height="30" style="border-radius: 50%;" />
-        <div style="display: flex; flex-direction: column;">
-          <span style="font-weight: 600;">${shop.shopName}</span>
-          <span style="font-size: 0.875rem;">${shop.address}, ${shop.city}</span>
-        </div>
-      `;
-
-      div.addEventListener("click", () => {
-        map.setView([shop.lat, shop.lng], 13);
-        marker.openPopup();
-      });
-
-      shopList.appendChild(div);
-    }
-
-    // Napuni dropdown gradovima
-    const uniqueCities = [...new Set(shops.map(s => s.city))];
-    uniqueCities.forEach(city => {
-      const option = document.createElement("option");
-      option.value = city;
-      option.textContent = city;
-      citySelect.appendChild(option);
+    // Pretraga
+    document.getElementById('location-search').addEventListener('input', (e) => {
+      const searchTerm = e.target.value.toLowerCase();
+      const filtered = allLocations.filter(loc => 
+        loc.name.toLowerCase().includes(searchTerm) || 
+        loc.address.toLowerCase().includes(searchTerm) || 
+        loc.city.toLowerCase().includes(searchTerm)
+      );
+      displayLocations(filtered);
     });
 
-    // Inicijalni prikaz svih prodavnica
-    renderShops(shops);
-
-    // Pretraga po nazivu prodavnice
-    searchInput.addEventListener("input", () => {
-      const term = searchInput.value.toLowerCase();
-      const filtered = shops.filter(shop => shop.shopName.toLowerCase().includes(term));
-
-      // Takođe uključi i grad filtriranje ako je postavljeno
-      const selectedCity = citySelect.value;
-      const finalFiltered = selectedCity
-        ? filtered.filter(shop => shop.city === selectedCity)
-        : filtered;
-
-      renderShops(finalFiltered);
-    });
-
-    // Filtriranje po gradu
-    citySelect.addEventListener("change", () => {
-      const selectedCity = citySelect.value;
-      const searchTerm = searchInput.value.toLowerCase();
-
-      const filtered = selectedCity
-        ? shops.filter(shop => shop.city === selectedCity)
-        : shops;
-
-      const finalFiltered = searchTerm
-        ? filtered.filter(shop => shop.shopName.toLowerCase().includes(searchTerm))
-        : filtered;
-
-      renderShops(finalFiltered);
-    });
+    // Inicijalno prikaži sve lokacije
+    displayLocations(allLocations);
   });
 </script>
