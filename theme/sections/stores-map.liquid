@@ -1,18 +1,27 @@
 {% comment %}
-  page-stores.liquid - Filtriranje lokacija sa dinamičkim prikazom
+  page-stores.liquid - Finalna verzija sa zatvorenim box-om
 {% endcomment %}
 
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
 <style>
-  #map { 
-    height: 500px; 
+  /* MAPA */
+  #map-container {
     width: 80%;
-    display: block;
-    margin: auto auto;
-    border-radius: 8px;
+    margin: 0 auto;
+    position: relative;
   }
+  
+  #map {
+    height: 500px;
+    width: 100%;
+    background: #f8f9fa;
+    border-radius: 8px;
+    z-index: 1;
+  }
+
+  /* SEARCH */
   .location-search {
     padding: 12px;
     width: 100%;
@@ -20,10 +29,40 @@
     border: 1px solid #ddd;
     border-radius: 4px;
     font-size: 16px;
+    margin: 20px auto;
+    display: block;
   }
-  #filtered-locations {
-    margin-top: 20px;
+
+  .location-search::placeholder {
+    color: #cccccc; /* SVETLIJA BOJA (prethodno je bilo #aaa) */
+    opacity: 1;
+    font-style: italic;
   }
+  /* LOKACIJE */
+  .locations-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    padding: 12px 15px;
+    background: #f5f5f5;
+    border-radius: 8px;
+    margin: 20px auto;
+    width: 80%;
+  }
+  
+  #locations-container {
+    width: 80%;
+    margin: 0 auto;
+    transition: all 0.3s ease;
+    max-height: 0; /* INICIJALNO ZATVORENO */
+    overflow: hidden;
+  }
+  
+  #locations-container.active {
+    max-height: 1000px;
+  }
+  
   .location-card {
     padding: 15px;
     margin: 10px 0;
@@ -31,13 +70,19 @@
     border-radius: 8px;
     border-left: 8px solid #98da78;
   }
-  .no-results {
-    color: #666;
-    font-style: italic;
+
+  /* TOGGLE */
+  .toggle-icon {
+    transition: transform 0.3s;
+    transform: rotate(-90deg); /* INICIJALNO ZATVORENO */
+  }
+  
+  .toggle-icon.active {
+    transform: rotate(0deg);
   }
 </style>
 
-<!-- Search Box -->
+<!-- HTML -->
 <input 
   type="text" 
   id="location-search" 
@@ -45,44 +90,58 @@
   placeholder="Pretraži lokacije (npr. 'Beograd' ili 'Knez Mihailova')"
 >
 
-<!-- Mapa -->
-<div id="map"></div>
+<div id="map-container">
+  <div id="map"></div>
+</div>
 
-<!-- Filtrirane lokacije (prikazuje se samo ono što se traži) -->
-<div id="filtered-locations"></div>
+<div class="locations-header" id="locations-header">
+  <h3>Prikazane lokacije (<span id="locations-count">0</span>)</h3>
+  <span class="toggle-icon">▼</span>
+</div>
+
+<div id="locations-container">
+  <div id="filtered-locations"></div>
+</div>
 
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-  // Podaci iz Metafielda
-  const allLocations = [
-    {% assign locations = shop.metafields.custom.store_locations.value %}
-    {% for location in locations %}
-      {
-        name: "{{ location.name | escape }}",
-        address: "{{ location.address | escape }}",
-        city: "{{ location.city | escape }}",
-        lat: {{ location.lat }},
-        lng: {{ location.lng }}
-      },
-    {% endfor %}
-  ];
-
-  // Inicijalizacija
   document.addEventListener('DOMContentLoaded', () => {
+    // Inicijalizacija mape
     const map = L.map('map').setView([44.8, 20.5], 7);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-    const locationList = document.getElementById('filtered-locations');
-    let markers = [];
 
-    // Funkcija za prikaz lokacija
+    // Podaci
+    const allLocations = [
+      {% assign locations = shop.metafields.custom.store_locations.value %}
+      {% for location in locations %}
+        {
+          name: "{{ location.name | escape }}",
+          address: "{{ location.address | escape }}",
+          city: "{{ location.city | escape }}",
+          lat: {{ location.lat }},
+          lng: {{ location.lng }}
+        },
+      {% endfor %}
+    ];
+
+    // Varijable
+    let markers = [];
+    let isCollapsed = true; // INICIJALNO ZATVORENO
+
+    // Funkcije
     function displayLocations(locationsToShow) {
       // Reset mape
       markers.forEach(marker => map.removeLayer(marker));
       markers = [];
+      
+      // Ažuriraj brojač
+      document.getElementById('locations-count').textContent = locationsToShow.length;
 
       // Ažuriraj listu
+      const locationList = document.getElementById('filtered-locations');
+      
       if (locationsToShow.length === 0) {
         locationList.innerHTML = '<p class="no-results">Nema rezultata pretrage.</p>';
         return;
@@ -95,7 +154,7 @@
         </div>
       `).join('');
 
-      // Dodaj markere na mapu
+      // Dodaj markere
       locationsToShow.forEach(loc => {
         const marker = L.marker([loc.lat, loc.lng])
           .bindPopup(`<b>${loc.name}</b><br>${loc.address}`)
@@ -103,25 +162,42 @@
         markers.push(marker);
       });
 
-      // Podesi zoom
-      if (locationsToShow.length > 0) {
+      // Zoom
+      if (markers.length > 0) {
         const group = new L.featureGroup(markers);
         map.fitBounds(group.getBounds().pad(0.03));
       }
     }
 
-    // Pretraga
+    function toggleLocations() {
+      isCollapsed = !isCollapsed;
+      const container = document.getElementById('locations-container');
+      const icon = document.querySelector('.toggle-icon');
+      
+      container.classList.toggle('active');
+      icon.classList.toggle('active');
+    }
+
+    // Event listeners
     document.getElementById('location-search').addEventListener('input', (e) => {
-      const searchTerm = e.target.value.toLowerCase();
+      const term = e.target.value.toLowerCase();
       const filtered = allLocations.filter(loc => 
-        loc.name.toLowerCase().includes(searchTerm) || 
-        loc.address.toLowerCase().includes(searchTerm) || 
-        loc.city.toLowerCase().includes(searchTerm)
+        loc.name.toLowerCase().includes(term) || 
+        loc.address.toLowerCase().includes(term) || 
+        loc.city.toLowerCase().includes(term)
       );
       displayLocations(filtered);
+      
+      // Automatsko otvaranje prilikom pretrage
+      if (term.length > 0 && isCollapsed) {
+        toggleLocations();
+      }
     });
 
-    // Inicijalno prikaži sve lokacije
+    document.getElementById('locations-header').addEventListener('click', toggleLocations);
+
+    // Inicijalizacija
     displayLocations(allLocations);
+    setTimeout(() => map.invalidateSize(), 100);
   });
 </script>
